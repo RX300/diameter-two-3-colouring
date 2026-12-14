@@ -3,9 +3,11 @@
 > [!IMPORTANT]
 > **AI-generated research draft · No author listed · Not peer reviewed**
 >
+> This draft is public for scrutiny. The hosting account is not an author credit. No priority or institutional endorsement is claimed. The argument may contain errors. Please check the mathematical claims and the scope of the formal statements before relying on them.
+>
 > **AI 生成的研究草稿 · 未署名 · 未经同行评审**
 >
-> This draft is public for scrutiny. The hosting account is not an author credit. No priority or institutional endorsement is claimed. The argument may contain errors. Please check the mathematical claims and the scope of the formal statements before relying on them.
+> 本稿公开供讨论和核查。GitHub 账号仅用于托管仓库，不代表作者署名。本稿不主张研究优先权，也不代表任何机构的认可。论证可能存在错误。引用或使用本文结论前，请独立核查数学证明及 Lean 形式化验证的范围。
 
 [English paper (PDF)](output/pdf/paper-en.pdf) · [中文论文 (PDF)](output/pdf/paper-zh.pdf) · [中文说明](README.zh-CN.md) · [Reproduce the checks](VERIFY.md)
 
