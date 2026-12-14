@@ -1,0 +1,7 @@
+{"case": "free16", "n": 152, "m": 1936, "first_sixteen": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "stats": {"nodes": 2, "depth": 1, "big": 1, "binary": 1}, "proper": true}
+{"case": "Mycielski", "n": 5, "m": 5, "colorable": true, "stats": {"nodes": 3, "depth": 2, "conflict-2": 2, "binary": 1}}
+{"case": "Mycielski", "n": 11, "m": 20, "colorable": false, "stats": {"nodes": 5, "depth": 1, "conflict-2": 1, "empty-domain": 4}}
+{"case": "Mycielski", "n": 23, "m": 71, "colorable": false, "stats": {"nodes": 5, "depth": 1, "conflict-2": 1, "empty-domain": 4}}
+{"binary_instances": 4000, "mismatches": 0}
+{"random": {"trials": 2048, "pinned": 1737, "no": 1038, "no_pins": 311, "yes": 1010}, "stats": {"nodes": 2314, "empty-domain": 1038, "conflict-2": 266, "binary": 983, "all-defaults": 27}, "mismatches": 0}
+{"status": "passed"}

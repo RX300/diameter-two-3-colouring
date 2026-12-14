@@ -1,0 +1,9 @@
+{"child_pair_checks": 0, "graphs": 1, "max_nondefault_ratio": 0.0, "n": 0, "no": 0, "partials": 1, "yes": 1}
+{"child_pair_checks": 3, "graphs": 1, "max_nondefault_ratio": 0.5, "n": 1, "no": 0, "partials": 4, "yes": 4}
+{"child_pair_checks": 6, "graphs": 1, "max_nondefault_ratio": 0.3333333333333333, "n": 2, "no": 3, "partials": 16, "yes": 13}
+{"child_pair_checks": 90, "graphs": 4, "max_nondefault_ratio": 0.5, "n": 3, "no": 93, "partials": 256, "yes": 163}
+{"child_pair_checks": 1164, "graphs": 26, "max_nondefault_ratio": 0.5, "n": 4, "no": 3973, "partials": 6656, "yes": 2683}
+{"child_pair_checks": 24735, "graphs": 368, "max_nondefault_ratio": 0.5, "n": 5, "no": 298345, "partials": 376832, "yes": 78487}
+{"mismatches": 0, "total": {"child_pair_checks": 25998, "graphs": 401, "max_nondefault_ratio": 0.5, "no": 302414, "partials": 383765, "yes": 81351}}
+{"batch": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "case": "free16_later_success", "extra_edges": [[28, 29], [30, 31]], "first16": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1], "m": 1938, "n": 152, "proper": true, "stats": {"big": 1, "binary": 1, "depth": 1, "empty-domain": 10, "nodes": 12}}
+{"status": "passed"}

@@ -1,0 +1,2 @@
+igraph==1.0.0
+python-sat==1.9.dev27

@@ -1,0 +1,4 @@
+Mycielski C5, n=11: all vertices full, all 177147 complete assignments fail
+Petersen, free 4-set: parent/child ranks 10 6 doubling would fail
+paired 30 Q U/L/global True True True parent/child ranks 20 2 Counter({'cross-checks': 21904, 't=c': 3255, 't=p': 1488, 't=q': 1488, 'd=e': 7, 'd=b': 0, 'e=a': 0})
+paired+triangle 30 Q U/L/global True False False parent/child ranks 14 1 Counter({'t=c': 3388, 't=q': 1792, 't=p': 1088, 'e=a': 202, 'd=b': 106, 'd=e': 7})

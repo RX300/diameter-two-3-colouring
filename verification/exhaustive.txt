@@ -1,0 +1,12 @@
+{"python": "3.13.13", "python-sat": "1.9.dev27", "igraph": "1.0.0", "jobs": 4}
+{"n": 0, "all_classes": 1, "graphs": 1, "yes": 1, "nodes": 1, "binary": 1, "max_depth": 0, "max_nodes": 1, "elapsed_s": 0.32}
+{"n": 1, "all_classes": 1, "graphs": 1, "yes": 1, "nodes": 1, "all-defaults": 1, "max_depth": 0, "max_nodes": 1, "elapsed_s": 1.18}
+{"n": 2, "all_classes": 2, "graphs": 1, "yes": 1, "nodes": 2, "conflict-2": 1, "binary": 1, "max_depth": 1, "max_nodes": 2, "elapsed_s": 1.4}
+{"n": 3, "all_classes": 4, "graphs": 2, "yes": 2, "nodes": 4, "conflict-2": 2, "all-defaults": 1, "binary": 1, "max_depth": 1, "max_nodes": 2, "elapsed_s": 1.41}
+{"n": 4, "all_classes": 11, "graphs": 5, "yes": 4, "nodes": 10, "conflict-2": 5, "all-defaults": 2, "binary": 2, "no": 1, "empty-domain": 1, "max_depth": 2, "max_nodes": 3, "elapsed_s": 1.41}
+{"n": 5, "all_classes": 34, "graphs": 15, "no": 4, "nodes": 32, "empty-domain": 4, "yes": 11, "conflict-2": 17, "binary": 9, "all-defaults": 2, "max_depth": 2, "max_nodes": 3, "elapsed_s": 1.69}
+{"n": 6, "all_classes": 156, "graphs": 60, "yes": 35, "nodes": 114, "conflict-2": 54, "all-defaults": 4, "binary": 31, "no": 25, "empty-domain": 25, "max_depth": 2, "max_nodes": 3, "elapsed_s": 1.99}
+{"n": 7, "all_classes": 1044, "graphs": 374, "yes": 153, "nodes": 613, "conflict-2": 236, "binary": 142, "no": 221, "empty-domain": 224, "all-defaults": 11, "max_depth": 2, "max_nodes": 5, "elapsed_s": 2.24}
+{"n": 8, "all_classes": 12346, "graphs": 4155, "no": 3144, "nodes": 5651, "empty-domain": 3171, "yes": 1011, "conflict-2": 1469, "binary": 954, "all-defaults": 57, "max_depth": 2, "max_nodes": 5, "elapsed_s": 4.66}
+{"n": 9, "all_classes": 274668, "graphs": 91519, "no": 81068, "nodes": 105597, "empty-domain": 81361, "yes": 10451, "conflict-2": 13785, "binary": 9763, "all-defaults": 688, "max_depth": 2, "max_nodes": 5, "elapsed_s": 51.2}
+{"total": {"graphs": 96133, "yes": 11670, "nodes": 112025, "binary": 10904, "all-defaults": 766, "conflict-2": 15569, "no": 84463, "empty-domain": 84786}, "mismatches": 0, "status": "passed"}

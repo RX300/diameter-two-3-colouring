@@ -1,0 +1,379 @@
+\documentclass[11pt,a4paper]{article}
+\newcommand{\papertitle}{A polynomial-time algorithm for three-colouring graphs of diameter two}
+\newcommand{\shorttitle}{Three-colouring graphs of diameter two}
+\newcommand{\thword}{Theorem}
+\newcommand{\leword}{Lemma}
+\newcommand{\prword}{Proposition}
+\newcommand{\absword}{Abstract.}
+\newcommand{\claimend}{.}
+\newcommand{\prooflabel}{Proof}
+\newcommand{\bodysize}{\fontsize{11pt}{14.8pt}\selectfont}
+\newcommand{\abstractsize}{\fontsize{10.5pt}{13.9pt}\selectfont}
+\newcommand{\algsize}{\fontsize{10.15pt}{13.2pt}\selectfont}
+\input{style.tex}
+\begin{document}
+\beginbody
+\heading{A polynomial-time algorithm for\\three-colouring graphs of diameter two}
+{AI-generated draft\quad\textperiodcentered\quad No author listed\quad\textperiodcentered\quad \textbf{Not peer reviewed}}
+
+\begin{synopsis}
+We give a deterministic algorithm that decides whether a graph of diameter at most two admits a proper three-colouring and constructs one when it exists. The algorithm tests small independent sets for a local property. If a set of size sixteen passes, we branch on its colours. In every child, at least six of its vertices receive a common colour. We use common neighbours to show that this halves a measure on signed vertices. If no such set exists, counts of smaller sets determine a default colour at each vertex with three choices. Failure of the default assignment can be witnessed by at most two defaults. Branching on deviations from them halves the count. The resulting search tree has \(O(n^{108})\) nodes, and a direct implementation uses \(O(n^{124})\) word operations.
+\end{synopsis}
+
+\section{Introduction}\label{sec:intro}
+Fix a vertex \(v\) in a graph of diameter two. If we knew the colours of \(v\) and its neighbours, every remaining vertex would see a coloured neighbour. Each would then have at most two colours left, and a single 2-SAT instance would settle the problem. The difficulty is that even one neighbourhood can have exponentially many colourings.
+
+Mertzios and Spirakis~\cite{MS} proved NP-completeness for graphs of diameter three. For diameter two, they obtained a running time of \(2^{O(\sqrt{n\log n})}\). \mbox{Dębski}, Piecyk and Rzążewski~\cite{DPR} improved this bound to \(2^{O(n^{1/3}\log^2 n)}\). Groenland, Koerts and Spirkl~\cite{GKS} highlight the question of polynomial time at diameter two in their concluding remarks. For graphs with no \(C_4\) as a subgraph, Murakami~\cite{M} gives a polynomial-time algorithm even with lists of permitted colours.
+
+\theo{Main result}{th:main}
+Let \(G=(V,E)\) be a finite simple undirected graph on \(n\ge1\) vertices in which every two distinct vertices are adjacent or have a common neighbour. Given the adjacency matrix of \(G\), one can deterministically find a proper three-colouring or determine that none exists in \(O(n^{124})\) word operations.
+
+\block{Idea of the proof.}
+We use the diameter assumption twice in succession. Two nonadjacent vertices have a common neighbour. If they receive distinct colours, this neighbour must take the third colour. A second application can reproduce the colour of the first vertex elsewhere. We turn this observation into a counting argument by comparing which signed vertices can still be assigned different values.
+
+For this argument to work, we need a set whose vertices can be assigned different colours in pairs and whose intersections with neighbourhoods are small. When all such sets are small, we can count them directly. This gives a second way to measure progress, precisely where the first one is unavailable.
+
+The algorithm itself uses only local tests, counting and 2-SAT. Sections~\ref{sec:tests} to~\ref{sec:correct} give the algorithm and prove correctness. Sections~\ref{sec:small} and~\ref{sec:signed} prove the two halving bounds. Sections~\ref{sec:tree} and~\ref{sec:cost} complete the time analysis.
+
+\clearpage
+\section{Local tests and free sets}\label{sec:tests}
+Use the palette \(\C=\{0,1,2\}\). A proper colouring is a map \(f:V\to\C\) with \(f(x)\ne f(y)\) for every edge \(xy\). A \emph{state} \(P\subseteq V\times\C\) records requirements, called pins. We write \(P[x=i]\) for \(P\cup\{(x,i)\}\). A colouring extends \(P\) if it respects every pin. Tests may introduce contradictory pins. Throughout the recursion we keep every vertex and edge of the original graph.
+
+\subsection{Forcing a third colour}
+Starting with \(P\), apply the following rule in parallel until nothing changes. Write \(N(x)\) for the open neighbourhood of \(x\).
+\[
+ y,z\in N(x),\quad (y,i),(z,j)\text{ present},\quad i\ne j
+ \quad\Longrightarrow\quad
+ \text{add }(x,k),\quad \{k\}=\C\setminus\{i,j\}.
+\]
+Write \(\cl(P)\) for the resulting set. A set of pins is \emph{consistent} if no vertex has two colours and no adjacent vertices have the same colour. A \emph{witness} is a consistent set of pins closed under the rule. It may leave vertices uncoloured. We use two tests.
+\begin{align}
+ \U(P)&\iff \cl(P)\text{ is consistent},\label{eq:U}\\
+ \LL(P)&\iff \U(P)\ \land\ %
+       \bigl(\forall t\in V\ \exists h\in\C\quad \U(P[t=h])\bigr).\label{eq:L}
+\end{align}
+The choice of \(h\) and the resulting witness may depend on \(t\). The extra test in~\eqref{eq:L} will let us inspect one more vertex after choosing colours for a pair.
+
+\lem{Local witnesses}{lem:local}
+The test \(\U(P)\) succeeds exactly when a witness contains \(P\). Both tests are preserved by deleting pins. If \(f\) is a proper colouring extending \(P\), then both tests succeed.
+\begin{argue}
+There are \(3n\) possible pins, so after \(3n\) rounds the set has stabilised. Every closed superset of \(P\) contains every round, by induction. A consistent such set therefore certifies \(\U(P)\), and conversely \(\cl(P)\) itself is a witness when \(\U(P)\) holds. The same witnesses work after deleting pins, including in each query of~\eqref{eq:L}. Finally, the pins of \(f\) form a witness, with \(h=f(t)\) available for each \(t\).
+\end{argue}
+
+Neither test suffices to certify a solution. On \(K_4\), for example, \(\LL(\varnothing)\) succeeds because a single pin forces nothing, yet four pairwise adjacent vertices need four colours.
+
+\subsection{Which sets can we branch on?}
+Let \(D_P(x)=\{i\in\C:\LL(P[x=i])\}\) and \(F_P=\{x:D_P(x)=\C\}\). We call vertices of \(F_P\) \emph{full}. Every solution uses a colour from \(D_P(x)\) at \(x\). If \((x,i)\in P\), then \(D_P(x)\subseteq\{i\}\) and \(i\notin D_P(y)\) for each \(y\in N(x)\).
+
+Call a set \(W\) \emph{free at \(P\)} if it satisfies the following three conditions.
+\begin{enumerate}[label=\textup{(F\arabic*)},leftmargin=2.9em]
+\item \(W\) is an independent subset of \(F_P\).
+\item For distinct \(u,v\in W\) and distinct \(p,q\in\C\), at least one of the tests
+\(\LL(P[u=p][v=q])\) and \(\LL(P[u=q][v=p])\) succeeds.
+\item Every \(r\in V\) has at most two neighbours in \(W\).
+\end{enumerate}
+Subsets of a free set are free. By \Le{lem:local}, adding pins can only shrink the domains and the family of free sets. Condition (F2) allows a different order for each pair. Freeness makes no assertion that all choices extend simultaneously.
+
+\clearpage
+\section{The algorithm}\label{sec:algorithm}
+The first rule branches on a single free set \(W\) of size~16. We try every map \(g:W\to\C\), writing \(P[g]\) for the state obtained by pinning each \(x\in W\) to \(g(x)\). The number 16 is chosen so that some colour occurs at least six times in every map. Section~\ref{sec:signed} explains why six suffice.
+
+\subsection{Choosing defaults when no such set exists}
+For \emph{every} state define
+\begin{equation}
+ \FF(P)=\{S\subseteq V:S\text{ is free at }P,\ |S|\le15\},
+ \qquad M(P)=|\FF(P)|. \label{eq:M}
+\end{equation}
+The empty set always contributes one. When there is no free 16-set, this counts all free sets. For each \(x\in F_P\), choose a default colour that preserves as many of them as possible. Break ties by colour index.
+\begin{equation}
+ d(x)=\min\operatorname*{arg\,max}_{i\in\C}\ M(P[x=i]).
+ \label{eq:default}
+\end{equation}
+A default may preserve almost all free sets. We will recurse only on the other two colours. Section~\ref{sec:small} proves that each preserves at most half the count.
+
+\subsection{Testing a selection of defaults}
+Put \(H=V\setminus F_P\). For \(T\subseteq F_P\), let \(\Tr_P(T)\) ask whether the induced graph \(G[H\cup T]\) has a proper colouring in which each \(x\in H\) uses a colour in \(D_P(x)\) and each \(x\in T\) takes \(d(x)\). Varying \(T\) leaves \(H\), the domains and \(d\) fixed. All vertices of \(F_P\setminus T\) are omitted from this trial alone.
+
+Each participating vertex has at most two choices. Reject an empty list and duplicate the sole entry of a singleton list. Give each vertex a Boolean variable selecting one of its two entries. For an edge \(xy\), forbid each choice of equal colours by a clause \((X_x\ne a)\lor(X_y\ne b)\), where \(a,b\) are the two entry indices in that choice. This 2-SAT instance yields a colouring or detects failure in \(O(n^2)\) time~\cite{APT}.
+
+\begin{program}{Algorithm 1\qquad \(\Sea(P)\)\qquad Initial call \(\Sea(\varnothing)\)}
+\step{0}{Compute \(D_P\) and \(F_P\). If some domain is empty, \kw{return} failure.}
+\step{0}{\kw{If} a free 16-set \(W\) exists, choose one. \hfill\emph{Rule A}\enspace}
+\step{1.6}{\kw{For each} \(g:W\to\C\), call \(\Sea(P[g])\). Return the first solution found.}
+\step{1.6}{\kw{Return} failure if all calls fail.}
+\step{0}{Choose \(d\) by~\eqref{eq:default}. \hfill\emph{Rule B}\enspace}
+\step{0}{\kw{If} \(\Tr_P(F_P)\) succeeds, \kw{return} its colouring.}
+\step{0}{Find \(T\subseteq F_P\) with \(|T|\le2\) for which \(\Tr_P(T)\) fails, including \(T=\varnothing\).}
+\step{0}{\kw{For each} \(x\in T\) and \(i\in\C\setminus\{d(x)\}\), do}
+\step{1.6}{Call \(\Sea(P[x=i])\). If it succeeds, \kw{return} its colouring.}
+\step{0}{\kw{Return} failure.}
+\end{program}
+Fix an ordering of the vertices. Use increasing size and then lexicographic order for sets, and lexicographic order for assignments. The next lemma guarantees that line 7 always finds a set. If the first failed trial is the empty one, the loop on line 8 is empty.
+
+\clearpage
+\section{Why the search finds a colouring}\label{sec:correct}
+\lem{Two defaults suffice to witness failure}{lem:trial}
+If \(\Tr_P(F_P)\) fails, then \(\Tr_P(T)\) fails for some \(T\subseteq F_P\) with \(|T|\le2\). This holds for any fixed choice of defaults.
+
+\begin{argue}
+Choose an inclusion-minimal failing \(T\). If it contains distinct \(a,b,c\), deleting each in turn gives three successful trials. Take one colouring from each.
+
+At each vertex of \(H\), two of the three colourings must agree because its list has size at most two. Use this majority colour. Each vertex of \(T\) was omitted at most once, so its default also occurs at least twice.
+
+Consider any edge of \(G[H\cup T]\). At least two colourings give the first endpoint its chosen colour, and at least two do the same for the second endpoint. Some colouring does both. The endpoint colours therefore differ. This makes \(\Tr_P(T)\) succeed, a contradiction.
+\end{argue}
+
+\prop{Correctness}{prop:correct}
+For every state \(P\), Algorithm~1 terminates and returns a proper colouring extending \(P\) if one exists. Otherwise it returns failure.
+\begin{argue}
+Each child pins a full vertex, and no domain grows. We induct on \(|F_P|\). An empty domain rules out a solution by \Le{lem:local}. If \(F_P=\varnothing\), the trial on \(\varnothing\) covers the whole graph.
+
+Rule A tries every restriction of a solution to \(W\). In Rule B a successful full trial respects every pin because pinned vertices lie in \(H\) and can use only their pinned colour. Otherwise take \(T\) from \Le{lem:trial}. A solution agreeing with \(d\) on \(T\) would give a successful trial by restriction. Hence every solution deviates at some \(x\in T\), and we try both alternatives there. If \(T=\varnothing\), no solution exists. In both rules each child contains \(P\), so the induction hypothesis proves both directions.
+\end{argue}
+
+\subsection{A search path on the five-cycle}
+On \(C_5\) every independent set is free at the root. Indeed, any two distinct colours prescribed at nonadjacent vertices extend to a proper colouring, and each vertex has degree two. Thus \(M=1+5+5=11\). Colour symmetry makes every default zero.
+
+\illustration{\cyclefig}{A successful path on \(C_5\). Dark discs show pins, thick edges show conflicts between defaults, and a minus sign leaves a two-colour list open. The last panel gives a solution.}{fig:cycle}
+
+The pair \(\{v_0,v_1\}\) fails. Pin \(v_0=1\). Only \(v_2,v_3\) remain full. They are adjacent, so \(M=3\). Pinning either to any colour leaves no full vertex, so both defaults are again zero. The failed pair \(\{v_2,v_3\}\) leads to \(v_2=1\). The final trial gives \((1,0,1,0,2)\) in cyclic order.
+
+\clearpage
+\section{Counting small free sets}\label{sec:small}
+Why favour the colour that preserves the \emph{most} free sets? At a fixed vertex it turns out that at most one colour can preserve more than half of them. By designating a maximiser as the default, we ensure that every recursive call in Rule B discards at least half the sets. The proof counts what survives \emph{two different} choices at the same vertex.
+
+Fix a state \(P\) with no free 16-set and a vertex \(x\in F_P\). Abbreviate
+\[
+ P_i=P[x=i],\qquad \FF_i=\FF(P_i),\qquad M_i=|\FF_i| \quad(i\in\C).
+\]
+Every set in any \(\FF_i\) avoids \(x\) and its neighbours, since pinning \(x\) removes at least one colour at all these vertices.
+
+\lem{Inserting the pinned vertex}{lem:insert}
+If \(i\ne j\) and \(S\in\FF_i\cap\FF_j\), then \(S\cup\{x\}\in\FF(P)\).
+\begin{argue}
+By monotonicity \(S\) is free at \(P\). We verify the three conditions after insertion.
+
+\partproof{Independence and domains.}
+We have \(x\in F_P\) by assumption, and \(S\) avoids \(x\) and \(N(x)\). This gives (F1).
+
+\partproof{Pairs involving \(x\).}
+Take \(y\in S\) and distinct colours \(p,q\). The sets \(\{p,q\}\) and \(\{i,j\}\) both have size two in a palette of three. Choose \(k\) in their intersection, and let \(\ell\) be the other colour of \(\{p,q\}\). Since \(y\) is full at \(P_k\), the test \(\LL(P[x=k][y=\ell])\) succeeds. This is one of the two orders allowed by (F2).
+
+\partproof{Neighbourhoods.}
+Suppose \(r\) is adjacent to \(x\) and to distinct \(y,z\in S\). At \(P_i\), assign the two colours other than \(i\) to \(y,z\) in either order. Now \(r\) sees all three colours. Each pair forces a different colour at \(r\), so even \(\U\) fails in both orders. This contradicts (F2) for \(S\) at \(P_i\). Hence (F3) holds after insertion.
+
+Finally \(|S|+1\le16\), and equality would give a free 16-set at \(P\). This proves the required size bound.
+\end{argue}
+
+\prop{Halving in Rule B}{prop:small}
+For \(i\ne j\), \(M_i+M_j\le M(P)\). Consequently \(M(P[x=i])\le M(P)/2\) for every \(i\ne d(x)\).
+\begin{argue}
+Think of counting the two child families separately. A set in both families is counted twice. We need a second, distinct set in the parent to account for this extra occurrence.
+
+The parent family contains \(\FF_i\cup\FF_j\). By \Le{lem:insert}, it also contains the image of \(\FF_i\cap\FF_j\) under \(S\mapsto S\cup\{x\}\). The map is injective because deleting \(x\) recovers \(S\). Every image contains \(x\), so the image is disjoint from the \emph{entire union}. Thus
+\begin{equation}
+ M(P)\ \ge\ |\FF_i\cup\FF_j|+|\FF_i\cap\FF_j|
+      \ =\ M_i+M_j. \label{eq:join}
+\end{equation}
+For \(i\ne d(x)\), use \(j=d(x)\) in~\eqref{eq:join}. The choice of \(d(x)\) gives \(2M_i\le M_i+M_{d(x)}\le M(P)\).
+\end{argue}
+
+The size threshold matters here. In the presence of a free 16-set, the insertion could send a set of size 15 outside the family being counted. We next give a different measure for precisely this case.
+
+\clearpage
+\section{Signed vertices and the large-set branch}\label{sec:signed}
+Consider a child \(Q\) of Rule A. Since \(16>3\cdot5\), some six vertices of the chosen set receive a single colour \(c\). Call these vertices \(B\). They are free at the parent \(P\), though they are pinned at \(Q\). Our goal is to show that these six pins halve a quantity bounded by \(2n\).
+
+\subsection{What changes when six vertices agree?}
+Name the two colours other than \(c\) by \(p,q\). Suppose \(u\in B\) and a vertex \(t\) have a common neighbour \(a\). In any witness containing \(Q\), if \(t\) receives \(p\) or \(q\), then \(a\) must receive the other one. By interchanging \(p\) and \(q\) when reading \(a\), we can recover the colour of \(t\). This motivates keeping two versions of each vertex.
+
+A \emph{marker} is a signed vertex \((t,s)\in V\times\{+,-\}\). In a witness the positive marker reads the colour of \(t\) if it is \(p\) or \(q\), and the negative marker exchanges those two readings. If \(t\) has colour \(c\) or no assigned colour, neither marker has a reading.
+
+For example, when \(t=p\) forces \(a=q\), the readings of \((t,+)\) and \((a,-)\) coincide. In the same witness, \((t,+)\) and \((t,-)\) read \(p\) and \(q\) respectively, even though they refer to the same vertex.
+
+Two markers are \emph{separated at \(P\)} if some witness containing \(P\) gives them different readings, both defined. A different witness may be used for each pair. Let
+\[
+ R_c(P)=\max\{|A|: A\subseteq V\times\{+,-\}
+                   \text{ is pairwise separated at }P\}.
+\]
+Every singleton qualifies, even if \(P\) is inconsistent. A witness containing \(Q\) also contains \(P\) when \(P\subseteq Q\). Hence
+\begin{equation}
+ 1\le R_c(Q)\le R_c(P)\le 2n \qquad(P\subseteq Q). \label{eq:rank}
+\end{equation}
+The algorithm never computes \(R_c\). To prove halving, we will convert each marker of a largest family at \(Q\) into two markers in a pairwise separated family at \(P\). The geometry needed for this construction is shown in \Fig{fig:chains} on the next page.
+
+\subsection{Two chains of common neighbours}
+\lem{Choice of chains}{lem:geometry}
+Let \(B\) be free at \(P\) with \(|B|\ge6\). For every \(t\in V\) we can choose distinct \(u,v\in B\) and vertices \(a,b,d,e\) such that
+\begin{equation}
+\begin{aligned}
+ a&\in N(t)\cap N(u), & d&\in N(a)\cap N(v),\\
+ b&\in N(t)\cap N(v), & e&\in N(b)\cap N(u).
+\end{aligned}\label{eq:chains}
+\end{equation}
+\begin{argue}
+Put \(Z=B\setminus(\{t\}\cup N(t))\). If \(t\in B\), independence removes only \(t\). Otherwise (F3) removes at most two vertices. In either case \(|Z|\ge4\). For each \(x\in Z\) choose a common neighbour \(w_x\) of \(t,x\), using the diameter hypothesis.
+
+Draw an arrow \(x\to y\) for distinct \(x,y\in Z\) if \(w_x\) is adjacent to \(y\). Since \(w_x\) already sees \(x\), (F3) gives outdegree at most one. There are at most \(|Z|<\binom{|Z|}{2}\) arrows, so some pair \(u,v\) has no arrow in either direction. Set \(a=w_u\) and \(b=w_v\).
+
+Independence of \(B\) puts \(a,b\) outside \(B\). Thus \(a,v\) are distinct and nonadjacent, as are \(b,u\). A second use of the diameter hypothesis supplies \(d,e\) as required.
+\end{argue}
+
+\clearpage
+\subsection{Two copies of each marker}\label{sec:double}
+Say that a marker \(m'\) \emph{copies} \(m\) at \(Q\) if every witness containing \(Q\) in which \(m\) has a reading gives \(m'\) that same reading. Two copies can agree whenever the child pins hold and still be separated at the parent. This distinction is the reason for using two states.
+
+\lem{Doubling a separated family}{lem:double}
+Suppose \(P\subseteq Q\), the set \(B\) is free at \(P\), \(|B|\ge6\), and \(Q\) pins every vertex of \(B\) to \(c\). Then \(2R_c(Q)\le R_c(P)\).
+\begin{argue}
+Take a largest pairwise separated family at \(Q\). For each of its markers \(m=(t,s)\), choose the vertices of~\eqref{eq:chains} by \Le{lem:geometry}. We first exhibit five candidates, then select two.
+
+\partproof{Copying at the child.}
+In a witness containing \(Q\), suppose \(t\) has colour \(p\) or \(q\). As \(u,v\) both have colour \(c\), the vertices \(a,b\) are forced to the other colour of \(\{p,q\}\). Now \(d,e\) are forced back to the colour of \(t\). Writing \(-s\) for the opposite sign, all five markers
+\[
+ (t,s),\qquad (d,s),\qquad (e,s),\qquad (a,-s),\qquad (b,-s)
+\]
+copy \(m\) at \(Q\).
+
+\illustration{\chainfig}{The edges required by~\eqref{eq:chains}. Inside each circle is a vertex name. Outside is its colour in the child witness when \(t\) has colour \(p\). Positions in the drawing need not represent distinct vertices.}{fig:chains}
+
+\partproof{Separating two copies at the parent.}
+By (F2), after interchanging \(u,v\) and the corresponding chains if necessary, \(\LL(P[u=q][v=p])\) holds. Apply~\eqref{eq:L} to the single vertex \(t\). Some \(h\in\C\) yields a witness containing \(P[u=q][v=p][t=h]\). In that witness choose the indicated pair.
+\begin{center}\tabletext
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}cllc@{}}
+\toprule
+\(h\) & Further forced colours & Selected pair & Vertex colours\\
+\midrule
+\(p\)& \(a=c,\ d=q\) & \((t,s),\ (d,s)\) & \(p,q\)\\
+\(q\)& \(b=c,\ e=p\) & \((e,s),\ (t,s)\) & \(p,q\)\\
+\(c\)& \(a=p,\ b=q\) & \((a,-s),\ (b,-s)\) & \(p,q\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+In each row the signs agree and the vertex colours differ. This separates the two copies at \(P\). The choice is now fixed for this marker. Even if \(Q\) has no witness, this step still works, since it uses only the parent. In that case a largest family at \(Q\) has size one.
+
+\partproof{Separating copies of different markers.}
+Take a witness separating the originals at \(Q\). Each chosen copy has the same reading as its original in this witness. It contains \(P\), so it separates every cross-pair at \(P\). No marker can be separated from itself. Thus all chosen markers are distinct, even if chains overlap. We have obtained \(2R_c(Q)\) pairwise separated markers at \(P\).
+\end{argue}
+
+\clearpage
+\section{Size of the search tree}\label{sec:tree}
+We now combine the two counting arguments. The following bounds apply at every state, even if the next step uses only one of them. Put
+\[
+ R(P)=\prod_{c\in\C}R_c(P).
+\]
+By~\eqref{eq:rank}, \(1\le R(P)\le(2n)^3\). Also
+\begin{equation}
+ 1\le M(P)\le (n+1)^{15}. \label{eq:count}
+\end{equation}
+For the upper bound, encode each set by its increasing sequence of vertex labels, padded to length 15 with a symbol outside \(V\). Both \(R\) and \(M\) are nonincreasing along every path.
+
+In Rule A a colour \(c\) occurs at least six times among the new pins. Those six vertices form a free set at \(P\), since they are a subset of the chosen free set. By \Le{lem:double}, \(R_c\) at least halves. The other two factors cannot increase. Taking the product allows the colour \(c\) to change from child to child. In Rule B, \Prp{prop:small} halves \(M\) in every recursive call.
+
+Already this proves a logarithmic bound on the depth. If a path takes \(a\) steps of Rule A and \(b\) steps of Rule B, then
+\[
+ 2^a\le(2n)^3,\qquad 2^b\le(n+1)^{15}.
+\]
+Since the branching factor is constant, the tree has polynomial size. A more precise count keeps track of the different numbers of children in the two rules.
+
+\prop{Full search tree}{prop:size}
+Counting the root and every descendant, even when a solution could have been returned early, the search uses fewer than
+\[
+ 2(2n)^{78}(n+1)^{30}
+\]
+nodes. This holds for any allowed choices of free sets, maximising defaults and failed trials of size at most two.
+\begin{argue}
+Define \(\Phi(P)=R(P)^{26}M(P)^2\). Let \(k\) be the upper bound on the number of children in the applicable rule. For every child \(Q\) we have \(k\Phi(Q)\le\Phi(P)\), as follows.
+\begin{center}\tabletext
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Rule & \(k\) & Guaranteed decrease & \(k\Phi(Q)/\Phi(P)\) at most \\
+\midrule
+A & \(3^{16}\) & \(R(Q)\le R(P)/2\) & \(3^{16}/2^{26}<1\)\\
+B & \(4\) & \(M(Q)\le M(P)/2\) & \(4/2^2=1\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Let \(s(P)\) be the size of the full subtree rooted at \(P\). We prove \(s(P)+1\le2\Phi(P)\) by induction. At a leaf \(s(P)=1\) and \(\Phi(P)\ge1\). Otherwise take a child \(Q\) with largest subtree. Since \(k\ge2\),
+\[
+ s(P)+1
+ \le 2+k\,s(Q)
+ \le 2+k\bigl(2\Phi(Q)-1\bigr)
+ \le 2\Phi(P).
+\]
+Finally, \(R(P)^{26}\le(2n)^{78}\) and \(M(P)^2\le(n+1)^{30}\). Substitution proves the claim.
+\end{argue}
+
+Repeated visits to a state on different paths count separately. The proof needs no memoisation and allows siblings to have overlapping sets of solutions.
+
+\clearpage
+\section{Running time}\label{sec:cost}
+We describe one implementation in detail. This matters because \(R_c\) was defined by a maximum over families of markers. Computing that maximum would introduce a separate algorithmic problem. The only counts used by Algorithm~1 are the numbers \(M(P[x=i])\) in~\eqref{eq:default}.
+
+\subsection{The work at one node}
+Use a word RAM with constant-time access to the adjacency matrix and tables. Indices and counts occupy \(O(\log(n+2))\) bits by~\eqref{eq:count}. We use a constant number of words for each of them.
+
+\block{Local tests.}
+Represent the current set of pins by a Boolean array with \(3n\) entries. To compute one round of forcing, scan all triples of vertices and the constantly many choices of colours. Write new pins into a second array. At most \(3n\) rounds, followed by a consistency check, cost \(O(n^4)\) for \(\U\). A call to \(\LL\) uses at most \(3n+1\) calls to \(\U\), hence \(O(n^5)\) time.
+
+\block{Tables for freeness.}
+For each of \(P\) and at most \(3n\) states \(P[x=i]\), tabulate the domains and the truth of (F2) for all vertex pairs. This uses \(O(n^2)\) calls to \(\LL\) per state and \(O(n^8)\) time in total. For (F3), tabulate whether each triple of distinct vertices has a common neighbour. Scanning all possible neighbours for each triple takes \(O(n^4)\) time, once for the original graph.
+
+\block{Counting.}
+A candidate of size at most 16 needs only a constant number of lookups. In particular, a violation of (F3) is exactly a triple in the candidate with a common neighbour. Enumerate increasing tuples directly. The parent needs 16-sets, and the one-pin extensions need sets of size at most 15. The total number of candidates is at most
+\begin{equation}
+ \binom{n}{16}+3n\sum_{j=0}^{15}\binom{n}{j}=O(n^{16}).
+ \label{eq:work}
+\end{equation}
+Keep a counter and the current tuple for each scan. There is no need to store all the sets.
+
+\block{Trials and children.}
+The full trial and all trials on at most two defaults take \(O(n^2)\) calls to 2-SAT, each costing \(O(n^2)\). Copying a state for each child takes \(O(3^{16}n)\) time in total. The constant \(3^{16}=43\,046\,721\) makes this bound primarily of theoretical interest.
+
+\subsection{Completion of the proof}
+\begin{proof}[Proof of \Th{th:main}]
+Correctness follows from \Prp{prop:correct} at \(P=\varnothing\). The node count of \Prp{prop:size} and the work bound~\eqref{eq:work}, which dominates the other costs, give
+\[
+ O(n^{78+30})\cdot O(n^{16})=O(n^{124}).
+\]
+The matrix has \(n^2\) entries. Even keeping \(O(n^3)\) table entries at each of at most \(n+1\) active recursion levels takes polynomial space. A deterministic Turing machine can simulate random access by scanning these records and perform each word operation in polynomial bit time. Thus the decision problem belongs to \(\mathrm P\).
+\end{proof}
+
+For the language requiring diameter \emph{exactly} two, first check the matrix conditions of \Th{th:main} and require a nonadjacent pair of distinct vertices. These checks take \(O(n^3)\) time. They also exclude the empty graph, which otherwise admits the empty colouring.
+
+\clearpage
+\appendix
+\section{Scope of the formal verification}\label{app:lean}
+The Lean~4 development verifies the Boolean decision and the size of the full search tree. Here we identify the statements that connect it to the proof above.
+
+\subsection{The statement about graphs}
+The procedure \code{D2.Matrix.decide3} rejects matrices that are asymmetric, have a nonzero diagonal or violate the adjacency or common-neighbour condition of \Th{th:main}.
+
+Number the vertices of a Mathlib simple graph \(G\) with decidable adjacency in any order. On the resulting matrix, \code{Review.exact\_spec} identifies acceptance with
+\[
+ G.\mathrm{ediam}\le 2\ \land\ G.\mathrm{Colorable}\ 3.
+\]
+Extended diameter allows infinite distances. At diameter two, \code{Review.rechecked} gives the decision equivalence and the bound of \Prp{prop:size}. Adding a missing-edge test yields \code{Review.strict\_chromatic}, with acceptance equivalent to \(\operatorname{diam}(G)=2\) and \(\chi(G)\le3\) on all finite simple graphs.
+
+\subsection{What is counted}
+The functions \code{visit} and \code{calls} use the same child sets. The number of full vertices strictly decreases, so \(n+1\) levels suffice. Lean checks small trials directly, using \Le{lem:trial} to infer success of the full trial. Its finite table test is equivalent to \(\Tr_P\) by \code{D2.Trial\_iff}.
+
+\begin{center}\tabletext
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+Mathematical statement & Lean declaration\\
+\midrule
+Closure and the test \(\U\) in \Le{lem:local} & \code{D2.U\_iff}\\
+Small obstruction in \Le{lem:trial} & \code{D2.small\_conflict}\\
+Two-child inequality~\eqref{eq:join} & \code{Review.join\_bound}\\
+Doubling in \Le{lem:double} & \code{D2.rank\_halves}\\
+Bound for every legal tree in \Prp{prop:size} & \code{Review.stronger\_tree}\\
+Decision and node count at diameter two & \code{Review.rechecked}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The Lean~4.36.0 kernel and Nanoda checked the exported proofs. The word-operation bound in \Sref{sec:cost} and the construction of a colouring by 2-SAT are proved on paper.
+
+\phantomsection\addcontentsline{toc}{section}{References}
+\input{references.tex}
+\end{document}

@@ -1,0 +1,398 @@
+> lean --version
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+6ba4d324ba9263f4ae47cfe55d644be86c3e156c8b0460e63ddec67e1468f521 D2/Basic.lean
+> lean -o D2/Basic.olean D2/Basic.lean
+4ea61b47dfb38cb3e7983d58a4a7a7e80d448d7b1d52f1babdbd1a3f540dcd7b D2/Free.lean
+> lean -o D2/Free.olean D2/Free.lean
+39b78f9027ccf76b39658901a0a11a7ef2c5f2f4066176a7a54f6d5134064c97 D2/Geometry.lean
+> lean -o D2/Geometry.olean D2/Geometry.lean
+d751f8dfba68c8d59cbf72a34fc491253a6f4711d1bffe51f48eae7845df236b D2/Markers.lean
+> lean -o D2/Markers.olean D2/Markers.lean
+a3fbf11057d6c608c8a2b85df8f8a1a2af68f4f6c433817cffd9ac63efe6882e D2/Insert.lean
+> lean -o D2/Insert.olean D2/Insert.lean
+de16ea38af7976f44dca228f3d0b2321275765e3f06d20838cb9cd56cc49f5b8 D2/Count.lean
+> lean -o D2/Count.olean D2/Count.lean
+225900a4352f3762334b8de73ac1347923bb685ae2b41af69f31c2a4859cd169 D2/Default.lean
+> lean -o D2/Default.olean D2/Default.lean
+41580fd43a36d258169481cee6abbfb3cffb4eea8b568303b82ab8bfe798f2b8 D2/Step.lean
+> lean -o D2/Step.olean D2/Step.lean
+2b5ff5b2dd36766e5451b0c43af9360980fafcd07f945216c93fee58dbc6de74 D2/Rank.lean
+> lean -o D2/Rank.olean D2/Rank.lean
+2eba2b81d238cc1f78bfa1952ff77bc3a9560b7c39360f4a68dc67a100b7049e D2/Budget.lean
+> lean -o D2/Budget.olean D2/Budget.lean
+48ba15b78c0bbf4f37109de6ed2e5a334477f640d727c4c3c12119abaadb5e61 D2/Tree.lean
+> lean -o D2/Tree.olean D2/Tree.lean
+ab63df89a4ad7d229805bc5e0273caebb8ac1bcf38d656874d1c1dcccc215e47 D2/Propagation.lean
+> lean -o D2/Propagation.olean D2/Propagation.lean
+8ba4e7a818c56ddb3403551ad473780084059e909f359a1856fb31dbafe2f122 D2/Binary.lean
+> lean -o D2/Binary.olean D2/Binary.lean
+3a0341381ef6056959a161bb9cda5b247855de76dcace83fc7dc3798cd32e763 D2/Local.lean
+> lean -o D2/Local.olean D2/Local.lean
+31053c9f77e7ea801c67feb2c4d4ea71d7ec8a49136760ba98d3ddeb5b08a7a0 D2/FiniteTests.lean
+> lean -o D2/FiniteTests.olean D2/FiniteTests.lean
+2b173a5811de58570c707b7cabcd3d914e597a742d6e30aa5dc9243a74330257 D2/FiniteTrial.lean
+> lean -o D2/FiniteTrial.olean D2/FiniteTrial.lean
+e8963787043d8c0b7c0e7c8a1208c17962b832714591d4472835228f3c25cf25 D2/FiniteStep.lean
+> lean -o D2/FiniteStep.olean D2/FiniteStep.lean
+8b3dd5e3b7fada4b14af038281e7af542e7759d2b84ef577af399c253eb7d3fb D2/Algorithm.lean
+> lean -o D2/Algorithm.olean D2/Algorithm.lean
+198bb518516463f9a09cc9465228b071e6807041666263ad7550293b19580089 D2/Matrix.lean
+> lean -o D2/Matrix.olean D2/Matrix.lean
+37422a6ab6208df120868bc9286dc28f138eca52dcffb1f86dd88c7e327ee0ff D2.lean
+> lean -o D2.olean D2.lean
+'D2.Matrix.decide3_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D2.Matrix.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D2.Compute.solve_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D2.Compute.solve_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D2.Compute.branch_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D2.U_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D2.Trial_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D2.diameter_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D2.Step.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D2.Step.pays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D2.rank_halves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D2.default_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'D2.small_conflict' depends on axioms: [propext, Classical.choice, Quot.sound]
+def D2.nodeBound : ℕ → ℕ :=
+fun n => 2 * (((2 * n) ^ 3) ^ 26 * ((n + 1) ^ 15) ^ 5)
+@D2.diameter_two : ∀ {V : Type} [inst : Fintype V] [Nonempty V] (G : D2.Graph V),
+  (∃ answer cost, D2.Run G ∅ answer cost) ∧
+    ∀ (answer : Bool) (cost : ℕ),
+      D2.Run G ∅ answer cost → (answer = true ↔ ∃ f, D2.Proper G f) ∧ cost < D2.nodeBound (Fintype.card V)
+@D2.Compute.solve_correct : ∀ {V : Type} [inst : Fintype V] [inst_1 : LinearOrder V] (G : D2.Graph V)
+  [inst_2 : DecidableRel G.adj], D2.Compute.solve G = true ↔ ∃ f, D2.Proper G f
+@D2.Compute.solve_bound : ∀ {V : Type} [inst : Fintype V] [inst_1 : LinearOrder V] (G : D2.Graph V)
+  [inst_2 : DecidableRel G.adj] [Nonempty V], D2.Compute.nodes G < D2.nodeBound (Fintype.card V)
+@D2.Matrix.decide3_iff : ∀ {n : ℕ} (A : D2.Matrix.Adjacency n),
+  D2.Matrix.decide3 A = true ↔ D2.Matrix.Valid A ∧ ∃ f, ∀ (x y : Fin n), A x y = true → f x ≠ f y
+@D2.Matrix.bound : ∀ {n : ℕ} (A : D2.Matrix.Adjacency n) (h : D2.Matrix.Valid A),
+  0 < n → D2.Run (D2.Matrix.graph A h) ∅ (D2.Matrix.decide3 A) (D2.Matrix.nodes A) ∧ D2.Matrix.nodes A < D2.nodeBound n
+ef8868f67ff543ff23178bfa13d3f8fd6e93b195141cbbdbd982ea38657832b5 Review/MathlibAudit.lean
+> lean -o Review/MathlibAudit.olean Review/MathlibAudit.lean
+'Review.valid_iff_ediam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Review.exact_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Review.diameter_two_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+@diameter_two_spec : ∀ {V : Type u_2} {n : ℕ} (G : SimpleGraph V) [inst : DecidableRel G.Adj] (e : Fin n ≃ V),
+  G.diam = 2 →
+    (D2.Matrix.decide3 (encode G e) = true ↔ G.Colorable 3) ∧
+      D2.Matrix.nodes (encode G e) < 2 * ((2 * n) ^ 78 * (n + 1) ^ 75)
+65042d038ac3a7f4ece2d01d070e53f0a977601444d13450978fefe0fa754bff Review/TimeAudit.lean
+> lean -o Review/TimeAudit.olean Review/TimeAudit.lean
+'Review.join_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Review.stronger_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Review.rechecked' depends on axioms: [propext, Classical.choice, Quot.sound]
+@rechecked : ∀ {W : Type u_1} {n : ℕ} (H : SimpleGraph W) [inst : DecidableRel H.Adj] (e : Fin n ≃ W),
+  H.diam = 2 →
+    (Matrix.decide3 (encode H e) = true ↔ H.Colorable 3) ∧ Matrix.nodes (encode H e) < 2 * ((2 * n) ^ 78 * (n + 1) ^ 30)
+6dc4931309f41e62e209c0bbb78bdb19e02bb1dca99eaee77e27c3aa6eeac960 Review/ExactLanguage.lean
+> lean -o Review/ExactLanguage.olean Review/ExactLanguage.lean
+'Review.strict_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Review.strict_chromatic' depends on axioms: [propext, Classical.choice, Quot.sound]
+@strict_spec : ∀ {n : ℕ} {V : Type u_2} (G : SimpleGraph V) [inst : DecidableRel G.Adj] (e : Fin n ≃ V),
+  strict (encode G e) = true ↔ G.diam = 2 ∧ G.Colorable 3
+@strict_chromatic : ∀ {n : ℕ} {V : Type u_2} (G : SimpleGraph V) [inst : DecidableRel G.Adj] (e : Fin n ≃ V),
+  strict (encode G e) = true ↔ G.diam = 2 ∧ G.chromaticNumber ≤ ↑3
+143d9433ebee7b423d51b1c4951b376ce1a68daddbd3331e20712bbc868a4243 Review/PaperCheck.lean
+> lean -o Review/PaperCheck.olean Review/PaperCheck.lean
+'PaperCheck.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperCheck.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperCheck.raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperCheck.reject_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperCheck.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperCheck.rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperCheck.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperCheck.trial_sat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PaperCheck.small_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+5e6ace750041dde7f0e9674dfc416c339fd99fdff8272da32c805f297cbce7db Review.lean
+> lean -o Review.olean Review.lean
+@Review.exact_spec : ∀ {V : Type u_1} {n : ℕ} (G : SimpleGraph V) [inst : DecidableRel G.Adj] (e : Fin n ≃ V),
+  D2.Matrix.decide3 (Review.encode G e) = true ↔ G.ediam ≤ 2 ∧ G.Colorable 3
+@Review.rechecked_matrix : ∀ {n : ℕ} (A : D2.Matrix.Adjacency n),
+  D2.Matrix.Valid A → 0 < n → D2.Matrix.nodes A < 2 * ((2 * n) ^ 78 * (n + 1) ^ 30)
+@Review.rechecked : ∀ {W : Type u_1} {n : ℕ} (H : SimpleGraph W) [inst : DecidableRel H.Adj] (e : Fin n ≃ W),
+  H.diam = 2 →
+    (D2.Matrix.decide3 (Review.encode H e) = true ↔ H.Colorable 3) ∧
+      D2.Matrix.nodes (Review.encode H e) < 2 * ((2 * n) ^ 78 * (n + 1) ^ 30)
+@Review.strict_chromatic : ∀ {n : ℕ} {V : Type u_1} (G : SimpleGraph V) [inst : DecidableRel G.Adj] (e : Fin n ≃ V),
+  Review.strict (Review.encode G e) = true ↔ G.diam = 2 ∧ G.chromaticNumber ≤ ↑3
+@PaperCheck.trial_sat : ∀ {V : Type} {G : D2.Graph V} {P : D2.Pins V} {d : V → D2.Color} {S : Finset V}
+  {r : V → Bool → D2.Color},
+  (∀ (x : V) (i : D2.Color), D2.allow G P d x i ↔ ∃ a, r x a = i) →
+    (∀ x ∈ S, D2.Full G P x) → (D2.Trial G P d S ↔ ∃ v, PaperCheck.Clauses G P S r v)
+@PaperCheck.checked : ∀ {V : Type} {G : D2.Graph V} {P : D2.Pins V} [inst : Fintype V] {out : Option (V → D2.Color)}
+  {k : ℕ} [Nonempty V],
+  PaperCheck.Trace G P out k →
+    PaperCheck.compliant G P out ∧ k < 2 * ((2 * Fintype.card V) ^ 78 * (Fintype.card V + 1) ^ 30)
+> leanexport Review -- D2.Matrix.decide3_iff D2.Matrix.bound D2.Compute.visit_run D2.Compute.branch_spec D2.U_iff D2.Trial_iff D2.rank_halves D2.small_conflict D2.survives_two D2.Step.correct D2.Step.fewer_full D2.diameter_two Review.valid_iff_ediam Review.exact_spec Review.join_bound Review.stronger_tree Review.rechecked_matrix Review.rechecked Review.strict_spec Review.strict_chromatic PaperCheck.raw PaperCheck.reject_empty PaperCheck.certificate PaperCheck.rows PaperCheck.trial_sat PaperCheck.decode PaperCheck.small_tests PaperCheck.realize PaperCheck.checked
+e3516aabbca94a2d26694b9e70386ded6cb6454b4b4bf64829104d32379f9cc3 proof.export
+> leanchecker --from-export proof.export
+Lean default kernel accepts the solution
+> nanoda_bin proof.json
+theorem D2.Matrix.decide3_iff :
+  forall {n : Nat} (A : D2.Matrix.Adjacency n),
+  Iff (Eq (D2.Matrix.decide3 A) Bool.true)
+    (And (D2.Matrix.Valid A)
+      (Exists
+        (fun (f : Fin n → Fin (OfNat.ofNat 3)) =>
+        forall (x y : Fin n),
+        Eq (A x y) Bool.true → Ne (f x) (f y)))) :=
+  _
+
+theorem D2.Matrix.bound :
+  forall {n : Nat} (A : D2.Matrix.Adjacency n) (h : D2.Matrix.Valid A),
+  LT.lt (OfNat.ofNat 0) n → And
+    (D2.Run (D2.Matrix.graph A _) EmptyCollection.emptyCollection (D2.Matrix.decide3 A) (D2.Matrix.nodes A))
+    (LT.lt (D2.Matrix.nodes A) (D2.nodeBound n)) :=
+  _
+
+theorem D2.Compute.visit_run :
+  forall {V : Type 0} [inst._@.D2.Algorithm.3051989351._hygCtx._hyg.3 : Fintype V]
+    [inst._@.D2.Algorithm.3051989351._hygCtx._hyg.12 : LinearOrder V] (G : D2.Graph V)
+    [inst._@.D2.Algorithm.3051989351._hygCtx._hyg.17 : DecidableRel (D2.Graph.adj G)] (k : Nat)
+    (P : D2.Compute.State V),
+  LT.lt (Finset.card (D2.allFull G (SetLike.coe P))) k → D2.Run G (SetLike.coe P) (D2.Compute.visit G k P)
+    (D2.Compute.calls G k P) :=
+  _
+
+theorem D2.Compute.branch_spec :
+  forall {V : Type 0} [inst._@.D2.FiniteStep.2885367501._hygCtx._hyg.3 : LinearOrder V]
+    [inst._@.D2.FiniteStep.2885367501._hygCtx._hyg.6 : Fintype V] (G : D2.Graph V)
+    [inst._@.D2.FiniteStep.2885367501._hygCtx._hyg.11 : DecidableRel (D2.Graph.adj G)]
+    (P : D2.Compute.State V),
+  D2.Step G (SetLike.coe P) (Prod.fst (D2.Compute.branch G P))
+    (Finset.image (fun (s : D2.Compute.State V) => SetLike.coe s) (Prod.snd (D2.Compute.branch G P))) :=
+  _
+
+theorem D2.U_iff :
+  forall {V : Type 0} [inst._@.D2.Propagation.65690443._hygCtx._hyg.9 : Fintype V] (G : D2.Graph V)
+    (P : D2.Pins V),
+  Iff (D2.U G P) (D2.Clean G (D2.saturate G P)) :=
+  _
+
+theorem D2.Trial_iff :
+  forall {V : Type 0} (G : D2.Graph V) (P : D2.Pins V) (d : V → D2.Color) (S : Finset V)
+    [inst._@.D2.Local.153814194._hygCtx._hyg.12 : Fintype V],
+  LE.le S (D2.allFull G P) → Iff (D2.Trial G P d S) (D2.Diags (D2.reduceTable (D2.table G P d S))) :=
+  _
+
+theorem D2.rank_halves :
+  forall {V : Type 0} {G : D2.Graph V} {P Q : D2.Pins V} {c : D2.Color}
+    [inst._@.D2.Rank.4189948376._hygCtx._hyg.10 : Fintype V],
+  LE.le P Q → (forall {B : Finset V},
+  D2.Free G P B → LE.le (OfNat.ofNat 6) (Finset.card B) → (forall (x : V),
+    Membership.mem B x → Membership.mem Q (Prod.mk x c)) →
+  LE.le (HMul.hMul (OfNat.ofNat 2) (D2.rank G Q c)) (D2.rank G P c)) :=
+  _
+
+theorem D2.small_conflict :
+  forall {V : Type 0} {G : D2.Graph V} {P : D2.Pins V} {d : V → D2.Color} {S : Finset V},
+  (forall (x : V), Membership.mem S x → D2.Full G P x) → Not (D2.Trial G P d S) → Exists
+    (fun (T : Finset V) =>
+    And (LE.le T S) (And (LE.le (Finset.card T) (OfNat.ofNat 2)) (Not (D2.Trial G P d T)))) :=
+  _
+
+theorem D2.survives_two :
+  forall {V : Type 0} {G : D2.Graph V} {P : D2.Pins V} {S : Finset V} {x : V} {i j : D2.Color},
+  D2.Full G P x → Ne i j → D2.Free G (D2.put P x i) S → D2.Free G (D2.put P x j) S → D2.Free G P
+    (Insert.insert x S) :=
+  _
+
+theorem D2.Step.correct :
+  forall {V : Type 0} {P : D2.Pins V} [inst._@.D2.Step.1666412190._hygCtx._hyg.14 : Fintype V]
+    {G : D2.Graph V} {a : Bool} {C : Finset (D2.Pins V)},
+  D2.Step G P a C → Iff (D2.Sol G P)
+    (Or (Eq a Bool.true) (Exists (fun (Q : D2.Pins V) => And (Membership.mem C Q) (D2.Sol G Q)))) :=
+  _
+
+theorem D2.Step.fewer_full :
+  forall {V : Type 0} [inst._@.D2.Algorithm.1203665668._hygCtx._hyg.3 : Fintype V] {G : D2.Graph V}
+    {P Q : D2.Pins V} {a : Bool} {C : Finset (D2.Pins V)},
+  D2.Step G P a C → Membership.mem C Q → LT.lt (Finset.card (D2.allFull G Q))
+    (Finset.card (D2.allFull G P)) :=
+  _
+
+theorem D2.diameter_two :
+  forall {V : Type 0} [inst._@.D2.Tree.738471593._hygCtx._hyg.3 : Fintype V]
+    [inst._@.D2.Tree.738471593._hygCtx._hyg.14 : Nonempty V] (G : D2.Graph V),
+  And
+    (Exists
+      (fun (answer : Bool) =>
+      Exists (fun (cost : Nat) => D2.Run G EmptyCollection.emptyCollection answer cost)))
+    (forall (answer : Bool) (cost : Nat),
+    D2.Run G EmptyCollection.emptyCollection answer cost → And
+      (Iff (Eq answer Bool.true) (Exists (fun (f : V → D2.Color) => D2.Proper G f)))
+      (LT.lt cost (D2.nodeBound (Fintype.card V)))) :=
+  _
+
+theorem Review.valid_iff_ediam.{u_1} :
+  forall {V : Type u_1} {n : Nat} (G : SimpleGraph V)
+    [inst._@.Review.MathlibAudit.2337886567._hygCtx._hyg.8 : DecidableRel (SimpleGraph.Adj G)]
+    (e : Equiv (Fin n) V),
+  Iff (D2.Matrix.Valid (Review.encode G e)) (LE.le (SimpleGraph.ediam G) (OfNat.ofNat 2)) :=
+  _
+
+theorem Review.exact_spec.{u_1} :
+  forall {V : Type u_1} {n : Nat} (G : SimpleGraph V)
+    [inst._@.Review.MathlibAudit.2758079897._hygCtx._hyg.8 : DecidableRel (SimpleGraph.Adj G)]
+    (e : Equiv (Fin n) V),
+  Iff (Eq (D2.Matrix.decide3 (Review.encode G e)) Bool.true)
+    (And (LE.le (SimpleGraph.ediam G) (OfNat.ofNat 2)) (SimpleGraph.Colorable G (OfNat.ofNat 3))) :=
+  _
+
+theorem Review.join_bound :
+  forall {V : Type 0} [inst._@.Review.TimeAudit.3112612513._hygCtx._hyg.3 : Fintype V] {G : D2.Graph V}
+    {P : D2.Pins V} {i j : D2.Color} {x : V},
+  D2.Small G P → D2.Full G P x → Ne i j → LE.le
+    (HAdd.hAdd (D2.countF G (D2.put P x i)) (D2.countF G (D2.put P x j))) (D2.countF G P) :=
+  _
+
+theorem Review.stronger_tree :
+  forall {V : Type 0} [inst._@.Review.TimeAudit.1300675405._hygCtx._hyg.3 : Fintype V] {G : D2.Graph V}
+    {P : D2.Pins V} [inst._@.Review.TimeAudit.1300675405._hygCtx._hyg.15 : Nonempty V] {a : Bool} {k : Nat},
+  D2.Run G P a k → LT.lt k
+    (HMul.hMul (OfNat.ofNat 2)
+      (HMul.hMul (HPow.hPow (HMul.hMul (OfNat.ofNat 2) (Fintype.card V)) (OfNat.ofNat 78))
+        (HPow.hPow (HAdd.hAdd (Fintype.card V) (OfNat.ofNat 1)) (OfNat.ofNat 30)))) :=
+  _
+
+theorem Review.rechecked_matrix :
+  forall {n : Nat} (A : D2.Matrix.Adjacency n),
+  D2.Matrix.Valid A → LT.lt (OfNat.ofNat 0) n → LT.lt (D2.Matrix.nodes A)
+    (HMul.hMul (OfNat.ofNat 2)
+      (HMul.hMul (HPow.hPow (HMul.hMul (OfNat.ofNat 2) n) (OfNat.ofNat 78))
+        (HPow.hPow (HAdd.hAdd n (OfNat.ofNat 1)) (OfNat.ofNat 30)))) :=
+  _
+
+theorem Review.rechecked.{u_1} :
+  forall {W : Type u_1} {n : Nat} (H : SimpleGraph W)
+    [inst._@.Review.TimeAudit.4192848137._hygCtx._hyg.24 : DecidableRel (SimpleGraph.Adj H)]
+    (e : Equiv (Fin n) W),
+  Eq (SimpleGraph.diam H) (OfNat.ofNat 2) → And
+    (Iff (Eq (D2.Matrix.decide3 (Review.encode H e)) Bool.true) (SimpleGraph.Colorable H (OfNat.ofNat 3)))
+    (LT.lt (D2.Matrix.nodes (Review.encode H e))
+      (HMul.hMul (OfNat.ofNat 2)
+        (HMul.hMul (HPow.hPow (HMul.hMul (OfNat.ofNat 2) n) (OfNat.ofNat 78))
+          (HPow.hPow (HAdd.hAdd n (OfNat.ofNat 1)) (OfNat.ofNat 30))))) :=
+  _
+
+theorem Review.strict_spec.{u_1} :
+  forall {n : Nat} {V : Type u_1} (G : SimpleGraph V)
+    [inst._@.Review.ExactLanguage.2783050156._hygCtx._hyg.8 : DecidableRel (SimpleGraph.Adj G)]
+    (e : Equiv (Fin n) V),
+  Iff (Eq (Review.strict (Review.encode G e)) Bool.true)
+    (And (Eq (SimpleGraph.diam G) (OfNat.ofNat 2)) (SimpleGraph.Colorable G (OfNat.ofNat 3))) :=
+  _
+
+theorem Review.strict_chromatic.{u_1} :
+  forall {n : Nat} {V : Type u_1} (G : SimpleGraph V)
+    [inst._@.Review.ExactLanguage.4167575243._hygCtx._hyg.8 : DecidableRel (SimpleGraph.Adj G)]
+    (e : Equiv (Fin n) V),
+  Iff (Eq (Review.strict (Review.encode G e)) Bool.true)
+    (And (Eq (SimpleGraph.diam G) (OfNat.ofNat 2))
+      (LE.le (SimpleGraph.chromaticNumber G) (Nat.cast (OfNat.ofNat 3)))) :=
+  _
+
+theorem PaperCheck.raw :
+  forall {n : Nat} (A : Fin n → Fin n → Bool),
+  Iff (Eq (Review.strict A) Bool.true)
+    (And (forall (x : Fin n), Eq (A x x) Bool.false)
+      (And (forall (x y : Fin n), Eq (A x y) (A y x))
+        (And
+          (forall (x y : Fin n),
+          Or (Eq x y)
+            (Or (Eq (A x y) Bool.true)
+              (Exists (fun (z : Fin n) => And (Eq (A x z) Bool.true) (Eq (A z y) Bool.true)))))
+          (And (Exists (fun (i : Fin n) => Exists (fun (j : Fin n) => And (Ne i j) (Eq (A i j) Bool.false))))
+            (Exists
+              (fun (f : Fin n → Fin (OfNat.ofNat 3)) =>
+              forall (x y : Fin n),
+              Eq (A x y) Bool.true → Ne (f x) (f y))))))) :=
+  _
+
+theorem PaperCheck.reject_empty :
+  forall {V : Type 0} {G : D2.Graph V} {P : D2.Pins V} (x : V),
+  (forall (i : D2.Color), Not (D2.dom G P x i)) → Not (D2.Sol G P) :=
+  _
+
+theorem PaperCheck.certificate :
+  forall {V : Type 0} {G : D2.Graph V} {P : D2.Pins V} {d : V → D2.Color}
+    [inst._@.Review.PaperCheck.2690584016._hygCtx._hyg.12 : Fintype V] {f : V → D2.Color},
+  D2.TrialOn G P d (D2.allFull G P) f → And (D2.Proper G f) (D2.Ext P f) :=
+  _
+
+theorem PaperCheck.rows :
+  forall {V : Type 0} {G : D2.Graph V} {P : D2.Pins V} (d : V → D2.Color),
+  (forall (x : V), Not (D2.Full G P x) → Exists (fun (i : D2.Color) => D2.dom G P x i)) → Exists
+    (fun (r : V → Bool → D2.Color) =>
+    forall (x : V) (i : D2.Color),
+    Iff (D2.allow G P d x i) (Exists (fun (a : Bool) => Eq (r x a) i))) :=
+  _
+
+theorem PaperCheck.trial_sat :
+  forall {V : Type 0} {G : D2.Graph V} {P : D2.Pins V} {d : V → D2.Color} {S : Finset V}
+    {r : V → Bool → D2.Color},
+  (forall (x : V) (i : D2.Color), Iff (D2.allow G P d x i) (Exists (fun (a : Bool) => Eq (r x a) i))) →
+  (forall (x : V), Membership.mem S x → D2.Full G P x) → Iff (D2.Trial G P d S)
+    (Exists (fun (v : V → Bool) => PaperCheck.Clauses G P S r v)) :=
+  _
+
+theorem PaperCheck.decode :
+  forall {V : Type 0} {G : D2.Graph V} {P : D2.Pins V} {d : V → D2.Color} {S : Finset V}
+    {r : V → Bool → D2.Color},
+  (forall (x : V) (i : D2.Color), Iff (D2.allow G P d x i) (Exists (fun (a : Bool) => Eq (r x a) i))) →
+  (forall (x : V), Membership.mem S x → D2.Full G P x) → (forall {v : V → Bool},
+  PaperCheck.Clauses G P S r v → D2.TrialOn G P d S (fun (x : V) => r x (v x))) :=
+  _
+
+theorem PaperCheck.small_tests :
+  forall {V : Type 0} [inst._@.Review.PaperCheck.1739317968._hygCtx._hyg.12 : Fintype V]
+    [inst._@.Review.PaperCheck.1739317968._hygCtx._hyg.15 : LinearOrder V] (G : D2.Graph V)
+    [inst._@.Review.PaperCheck.1739317968._hygCtx._hyg.20 : DecidableRel (D2.Graph.adj G)]
+    (p : D2.Compute.State V) (d : V → D2.Color),
+  Iff (Eq (D2.Compute.conflicts G p d) EmptyCollection.emptyCollection)
+    (Eq (D2.Compute.test G p d (D2.Compute.fullSet G p)) Bool.true) :=
+  _
+
+theorem PaperCheck.realize :
+  forall {V : Type 0} {G : D2.Graph V} {P : D2.Pins V}
+    [inst._@.Review.PaperCheck.2474384835._hygCtx._hyg.12 : Fintype V] {k : Nat} {a : Bool},
+  D2.Run G P a k → Exists (fun (out : Option (V → D2.Color)) => PaperCheck.Trace G P out k) :=
+  _
+
+theorem PaperCheck.checked :
+  forall {V : Type 0} {G : D2.Graph V} {P : D2.Pins V}
+    [inst._@.Review.PaperCheck.2838240205._hygCtx._hyg.12 : Fintype V] {out : Option (V → D2.Color)}
+    {k : Nat} [inst._@.Review.PaperCheck.2838240205._hygCtx._hyg.24 : Nonempty V],
+  PaperCheck.Trace G P out k → And (PaperCheck.compliant G P out)
+    (LT.lt k
+      (HMul.hMul (OfNat.ofNat 2)
+        (HMul.hMul (HPow.hPow (HMul.hMul (OfNat.ofNat 2) (Fintype.card V)) (OfNat.ofNat 78))
+          (HPow.hPow (HAdd.hAdd (Fintype.card V) (OfNat.ofNat 1)) (OfNat.ofNat 30))))) :=
+  _
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Sort 0} {a b : α} :
+  r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom propext {a b : Sort 0} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 9538 declarations with no errors
+> lean Examples.lean
+("empty", true)
+("K1", true)
+("K2", true, 5)
+("K3", true)
+("K4", false, 1)
+("C5", true)
+("wheel on C5", false)
+("C6 outside promise", false)
+("loop outside promise", false)
+> lean Compare.lean
+'Independent.original_decision' depends on axioms: [propext, Classical.choice, Quot.sound]
+(1, 1, 0)
+(2, 1, 0)
+(16, 1, 0)
+(512, 4, 0)
+(65536, 25, 0)
+All requested checks passed.

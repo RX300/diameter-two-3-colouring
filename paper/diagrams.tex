@@ -1,0 +1,29 @@
+% Text remains searchable. Coordinates and figure sizes are in PostScript points.
+\newcommand{\atxy}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\pinval}[1]{\textcolor{white}{\sffamily\bfseries #1}}
+\newcommand{\cyc}[5]{%
+  \atxy{0}{93}{#1}\atxy{40}{64}{#2}\atxy{25}{17}{#3}%
+  \atxy{-25}{17}{#4}\atxy{-40}{64}{#5}%
+  \atxy{-20}{94}{$v_0$}\atxy{58}{65}{$v_1$}%
+  \atxy{44}{16}{$v_2$}\atxy{-44}{16}{$v_3$}\atxy{-58}{65}{$v_4$}}
+\newcommand{\cyclefig}{%
+  \begingroup\setlength{\unitlength}{1bp}\fontsize{10.5pt}{12pt}\selectfont
+  \resizebox{.96\linewidth}{!}{\begin{picture}(432,130)
+    \put(0,15){\includegraphics{cycle.pdf}}
+    \sffamily
+    \put(66,15){\cyc{0}{0}{0}{0}{0}}
+    \put(216,15){\cyc{\pinval{1}}{$-$}{0}{0}{$-$}}
+    \put(366,15){\cyc{\pinval{1}}{0}{\pinval{1}}{0}{2}}
+    \atxy{66}{6}{$M=11$}\atxy{216}{6}{$M=3$}\atxy{366}{6}{$M=1$}
+  \end{picture}}\endgroup}
+\newcommand{\chainfig}{%
+  \begingroup\setlength{\unitlength}{1bp}\fontsize{12pt}{14pt}\selectfont
+  \resizebox{.96\linewidth}{!}{\begin{picture}(432,128)
+    \put(0,0){\includegraphics{chains.pdf}}
+    \atxy{66}{64}{$a$}\atxy{366}{64}{$b$}\atxy{216}{64}{$t$}
+    \atxy{148}{110}{\textcolor{white}{$u$}}\atxy{284}{18}{\textcolor{white}{$v$}}
+    \atxy{284}{110}{$e$}\atxy{148}{18}{$d$}
+    \color{rust}\atxy{42}{64}{$q$}\atxy{390}{64}{$q$}
+    \color{blue}\atxy{216}{87}{$p$}\atxy{308}{110}{$p$}\atxy{124}{18}{$p$}
+    \color{pine}\atxy{124}{110}{$c$}\atxy{308}{18}{$c$}
+  \end{picture}}\endgroup}

@@ -1,0 +1,95 @@
+% XeLaTeX. The article uses a common set of counters in both languages.
+\usepackage[a4paper,top=25.5mm,bottom=25mm,left=27mm,right=27mm,headheight=15pt,headsep=13pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{fontspec,unicode-math}
+\setmainfont{texgyrepagella-regular.otf}[BoldFont=texgyrepagella-bold.otf,ItalicFont=texgyrepagella-italic.otf,BoldItalicFont=texgyrepagella-bolditalic.otf]
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf,BoldItalicFont=texgyreheros-bolditalic.otf,Scale=0.92]
+\setmonofont{lmmono10-regular.otf}[Scale=0.93]
+\setmathfont{texgyrepagella-math.otf}
+\usepackage{xcolor,graphicx,enumitem,booktabs,tabularx,array,fancyhdr,caption}
+\definecolor{ink}{HTML}{152F43}
+\definecolor{pine}{HTML}{006858}
+\definecolor{fog}{HTML}{516675}
+\definecolor{soft}{HTML}{B2C6C7}
+\definecolor{rust}{HTML}{A63F22}
+\definecolor{blue}{HTML}{285594}
+\usepackage[unicode,bookmarksnumbered=true,colorlinks=true,linkcolor=pine,citecolor=pine,urlcolor=pine]{hyperref}
+\hypersetup{pdfauthor={},pdfsubject={Research draft. No author listed. Not peer reviewed.},pdftitle={\papertitle},pdfdisplaydoctitle=true,pdfstartview=FitH}
+\pagestyle{fancy}
+\fancyhf{}
+\newcommand{\runfont}{\sffamily\fontsize{9pt}{11pt}\selectfont\color{fog}}
+\fancyhead[L]{\runfont\shorttitle}
+\fancyhead[R]{\runfont\nouppercase{\rightmark}}
+\fancyfoot[C]{\color{ink}\fontsize{10.5pt}{12pt}\selectfont\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\let\oldheadrule\headrule
+\renewcommand{\headrule}{\color{soft}\oldheadrule}
+\fancypagestyle{front}{\fancyhf{}\fancyfoot[C]{\color{ink}\fontsize{10.5pt}{12pt}\selectfont\thepage}\renewcommand{\headrulewidth}{0pt}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\enspace #1}}
+\renewcommand{\subsectionmark}[1]{}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-12pt plus -2pt minus -1pt}{7pt}{\normalfont\fontsize{16pt}{20pt}\selectfont\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-9pt plus -1pt minus -1pt}{3pt}{\normalfont\fontsize{12pt}{15pt}\selectfont\bfseries\color{ink}}}
+\renewcommand\@seccntformat[1]{\textcolor{pine}{\csname the#1\endcsname}\enspace}
+\makeatother
+\newcommand{\block}[1]{\par\addvspace{8pt}\noindent{\bfseries\color{ink}#1}\enspace\ignorespaces}
+\newcommand{\numref}[2]{\hyperref[#2]{#1~\ref*{#2}}}
+\newcommand{\Sref}[1]{\hyperref[#1]{\S\ref*{#1}}}
+\newcommand{\Th}[1]{\numref{\thword}{#1}}
+\newcommand{\Le}[1]{\numref{\leword}{#1}}
+\newcommand{\Prp}[1]{\numref{\prword}{#1}}
+\newcommand{\Fig}[1]{\numref{\figurename}{#1}}
+\newcounter{claim}
+\newcommand{\claim}[3]{\par\addvspace{9pt}\refstepcounter{claim}\label{#3}\noindent
+  {\bfseries\color{pine}#1~\theclaim}\enspace{\bfseries\color{ink}#2\claimend}\enspace\ignorespaces}
+\newcommand{\lem}[2]{\claim{\leword}{#1}{#2}}
+\newcommand{\prop}[2]{\claim{\prword}{#1}{#2}}
+\newcommand{\theo}[2]{\claim{\thword}{#1}{#2}}
+\renewcommand{\qedsymbol}{\textcolor{pine}{\ensuremath{\mdlgwhtsquare}}}
+\newenvironment{argue}{\begin{proof}[\textcolor{ink}{\prooflabel}]}{\end{proof}}
+\newcommand{\partproof}[1]{\par\smallskip\noindent\textit{#1}\enspace\ignorespaces}
+\newcommand{\capfont}{\fontsize{9.7pt}{12.8pt}\selectfont}
+\DeclareCaptionFont{cap}{\capfont\color{fog}}
+\captionsetup{font=cap,labelfont={bf,color=ink},labelsep=quad,justification=justified,singlelinecheck=false,skip=5pt,hypcap=false}
+\newcommand{\illustration}[3]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}
+  \centering #1\par\captionof{figure}{#2}\label{#3}\end{minipage}\par\addvspace{5pt}}
+\newcommand{\subtitletext}[1]{\noindent{\color{fog}\sffamily\fontsize{9.5pt}{13pt}\selectfont #1\par}}
+\newcommand{\heading}[2]{\thispagestyle{front}\pdfbookmark[0]{\papertitle}{front}
+  \begin{center}\vspace*{-11pt}
+  {\bfseries\color{ink}\fontsize{22pt}{26pt}\selectfont #1\par}
+  \vspace{6pt}{\sffamily\fontsize{10pt}{13pt}\selectfont\color{fog}#2\par}
+  \end{center}\vspace{3pt}}
+\newenvironment{synopsis}{\begin{list}{}{\setlength{\leftmargin}{1.1em}\setlength{\rightmargin}{1.1em}\setlength{\topsep}{1pt}}\item[]\abstractsize\textbf{\color{pine}\absword}\enspace\ignorespaces}{\par\end{list}\vspace{1pt}}
+\newcommand{\thinrule}{\par\nointerlineskip\textcolor{soft}{\hrule height 0.5pt}\par}
+\newenvironment{program}[1]{\par\addvspace{9pt}\begingroup\algsize
+  \noindent\begin{minipage}{\linewidth}\color{ink}{\color{pine}\hrule height .75pt}\vskip5pt
+  \noindent{\bfseries #1}\par\vskip3pt{\color{soft}\hrule height .5pt}\vskip4pt\setcounter{ln}{0}%
+}{\vskip4pt{\color{pine}\hrule height .75pt}\end{minipage}\par\endgroup\addvspace{5pt}}
+\newcounter{ln}
+\newcommand{\step}[2]{\stepcounter{ln}\noindent\makebox[1.5em][r]{\color{fog}\sffamily\scriptsize\theln}\hspace{1em}\hspace{#1em}#2\par}
+\newcommand{\kw}[1]{{\color{pine}\bfseries #1}}
+\newcommand{\domain}{D}
+\newcommand{\C}{\mathcal C}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\U}{\mathsf U}
+\newcommand{\LL}{\mathsf L}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Tr}{\mathsf{Trial}}
+\newcommand{\Sea}{\mathsf{Search}}
+\newcommand{\neigh}{N}
+\newcommand{\set}[1]{\{#1\}}
+\newcommand{\pin}[2]{[#1{=}#2]}
+\newcommand{\ins}[3]{#1\pin{#2}{#3}}
+\newcommand{\code}[1]{\mbox{\color{ink}\texttt{#1}}}
+\newcommand{\countM}{M}
+\newcommand{\V}{V}
+\newcommand{\up}[1]{\textup{#1}}
+\newcommand{\tabletext}{\renewcommand{\arraystretch}{1.16}\setlength{\tabcolsep}{5pt}\small}
+\newcommand{\beginbody}{\bodysize
+  \setlength{\parskip}{2.1pt plus 0.6pt minus .4pt}
+  \setlength{\abovedisplayskip}{6.8pt}\setlength{\belowdisplayskip}{6.8pt}
+  \setlength{\abovedisplayshortskip}{3.5pt}\setlength{\belowdisplayshortskip}{4pt}
+  \setlength{\emergencystretch}{1.5em}\setlength{\jot}{4pt}
+  \setlist{topsep=4pt,partopsep=0pt,parsep=0pt,itemsep=3pt,leftmargin=1.95em}
+  \raggedbottom\clubpenalty=9000\widowpenalty=9000}
+\input{diagrams.tex}
